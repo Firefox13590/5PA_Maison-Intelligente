@@ -1,0 +1,65 @@
+@import url(reset.css);
+
+body {
+  height: 100vh;
+
+}
+
+main {
+  height: 100%;
+    display: grid;
+  grid-template-columns: repeat(16, 6.25%);
+  grid-template-rows: repeat(16, 6.25%);
+}
+
+header {
+  background-color: beige;
+  grid-row-start: 1;
+  grid-row-end: 7;
+  grid-row-start: 1;
+  grid-row-end: 9;
+
+  h1{
+    text-align: center;
+  }
+}
+
+.chambre {
+  background: pink;
+  grid-column-start: 2;
+  grid-column-end: 7;
+  grid-row-start: 3;
+  grid-row-end: 9;
+}
+
+.salon {
+  background: blue;
+  grid-column-start: 7;
+  grid-column-end: 12;
+  grid-row-start: 3;
+  grid-row-end: 9;
+}
+
+.entree {
+  background: red;
+  grid-column-start: 12;
+  grid-column-end: 16;
+  grid-row-start: 3;
+  grid-row-end: 15;
+}
+
+.toilette{
+  background-color:coral;
+  grid-column-start: 2;
+  grid-column-end: 7;
+  grid-row-start: 9;
+  grid-row-end: 15;
+}
+
+.piece {
+  background-color: yellow;
+  grid-column-start: 7;
+  grid-column-end: 12;
+  grid-row-start: 9;
+  grid-row-end: 15;
+}
