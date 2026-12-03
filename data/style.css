@@ -1,65 +1,96 @@
-@import url(reset.css);
+@import url(normalize.css);
 
 body {
+  background:firebrick;
   height: 100vh;
-
-}
-
-main {
-  height: 100%;
-    display: grid;
-  grid-template-columns: repeat(16, 6.25%);
-  grid-template-rows: repeat(16, 6.25%);
 }
 
 header {
-  background-color: beige;
-  grid-row-start: 1;
-  grid-row-end: 7;
-  grid-row-start: 1;
-  grid-row-end: 9;
+  margin: auto;
 
-  h1{
+  h1 {
     text-align: center;
   }
 }
 
+main {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(16, 6.25%);
+  grid-template-rows: repeat(16, 6.25%);
+}
+
 .chambre {
-  background: pink;
-  grid-column-start: 2;
+  background: url(images/chambre.jpg) no-repeat;
+  background-size: cover;
+  grid-column-start: 1;
   grid-column-end: 7;
-  grid-row-start: 3;
+  grid-row-start: 1;
   grid-row-end: 9;
+  div{
+    background:rgba(255, 255, 0, 0.406) ;
+    height: 100%;
+    /* display: none; */
+  }
 }
 
 .salon {
-  background: blue;
+  background: url(images/salon.jpg) no-repeat center;
+  background-size: cover;
   grid-column-start: 7;
-  grid-column-end: 12;
-  grid-row-start: 3;
+  grid-column-end: 13;
+  grid-row-start: 1;
   grid-row-end: 9;
+  div {
+    background: url(images/tv.jpg) no-repeat;
+    background-size: 20%;
+    bottom: 0;
+    width: 50%;
+    height: 100%;
+    top: 27%;
+    left: 56%;
+    position: absolute;
+  }
 }
 
 .entree {
-  background: red;
-  grid-column-start: 12;
-  grid-column-end: 16;
-  grid-row-start: 3;
-  grid-row-end: 15;
+  background: url(images/entree.jpg) center 50%;
+  grid-column-start: 13;
+  grid-column-end: 17;
+  grid-row-start: 1;
+  grid-row-end: 16;
+  div{
+    display: none;
+    background: url(images/porte.png);
+    background-size: contain;
+    height: 100%;
+    transform: scaleX(-100%);
+  }
 }
 
-.toilette{
-  background-color:coral;
-  grid-column-start: 2;
+.toilette {
+  background:url(images/toilette.jpg) center;
+  background-size: cover;
+  grid-column-start: 1;
   grid-column-end: 7;
   grid-row-start: 9;
-  grid-row-end: 15;
+  grid-row-end: 16;
+  div{
+    background: url(images/catflasbang.jpg) no-repeat center;
+    background-size: contain;
+    height: 100%;
+  }
 }
 
-.piece {
-  background-color: yellow;
+.jardin {
+  background:url(images/jardin.jpg) center;
   grid-column-start: 7;
-  grid-column-end: 12;
+  grid-column-end: 13;
   grid-row-start: 9;
-  grid-row-end: 15;
+  grid-row-end: 16;
+  div{
+    background: url(images/koromaru.png) no-repeat right;
+    background-size: 150px;
+    height: 100%;
+  }
 }
