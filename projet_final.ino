@@ -35,7 +35,7 @@ const int SEUIL_BRUIT = 500;
 
 const bool
   LOG_DATA = false,
-  SKIP_SERVER_BUILD = false;
+  SKIP_SERVER_SETUP = false;
 
 long duree;
 float distance;
@@ -136,7 +136,7 @@ void setup() {
 
   analogReadResolution(12);
 
-  if (!SKIP_SERVER_BUILD) {
+  if (!SKIP_SERVER_SETUP) {
     // 1. Initialisation du système de fichiers LittleFS
     if (!LittleFS.begin(true)) {
       Serial.println("Erreur : Impossible de monter LittleFS.");
@@ -160,9 +160,7 @@ void setup() {
     server.addHandler(&ws);
 
     // 4. CONFIGURATION DES ROUTAGES (URLs)
-    server.serveStatic("/", LittleFS, "/index.html");
-    server.serveStatic("/style.css", LittleFS, "/style.css");
-    server.serveStatic("/script.js", LittleFS, "/script.js");
+    server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
     server.on("/door", HTTP_GET, [](AsyncWebServerRequest* request) {
       // request->send(200, "text/plain", String(porteOuverte));
       request->send(200, "text/plain", GetPorte());
