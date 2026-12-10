@@ -18,9 +18,12 @@ const int
   pinPir2 = 0,
   pinPir3 = 0,
   pinPir4 = 0;
-// const int tousLesPins[8] = { pinMicro, pinTrigger, pinEcho, pinTemp, pinPir1, pinPir2, pinPir3, pinPir4 };
+const int lumieres[] = { pinPir1, pinPir2, pinPir3, pinPir4 };
+// const int toutesLesPins[8] = { pinMicro, pinTrigger, pinEcho, pinTemp, pinPir1, pinPir2, pinPir3, pinPir4 };
 
+// gestion des états
 bool porteOuverte = false;
+bool etatsLumieres[] = { false, false, false, false };
 
 // Paramètres de connexion Wi-Fi
 // const char* ssid = "Monpointacces";
@@ -31,10 +34,13 @@ const char* password = "Firefoxe";
 // const char* password = "patate2090";
 
 // seuil minimum avant faire bruit
-const int SEUIL_BRUIT = 500;
+const int
+  SEUIL_BRUIT = 500,
+  DELAI_UPDATE_DATA = 500;
 
 const bool
   LOG_DATA = false,
+  // LOG_DATA = true,
   SKIP_SERVER_SETUP = false;
 
 long duree;
@@ -42,7 +48,6 @@ float distance;
 
 // création du serveur web sur le port 80
 AsyncWebServer server(80);
-
 // endpoint pour les interactions websocket
 AsyncWebSocket ws("/ws");
 
