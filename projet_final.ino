@@ -1,8 +1,13 @@
+// lire et se connecter à un réseau
 #include <WiFi.h>
+// gestionnaire et trasfer de fichiers
 #include <FS.h>
 #include <LittleFS.h>
+// lancer un serveur sur le microcontrolleur
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
+
+
 
 // Pins
 const int
@@ -11,15 +16,12 @@ const int
   // capteur ultrason HC-SR04 (porte)
   pinTrigger = 14,  // pin trigger
   pinEcho = 12,     // pin echo
-  // capteur température DS18B20 (toilette)
-  pinTemp = 0,
   // capteurs infrarouge PIR HC-SR501 (lumières)
   pinPir1 = 13,
-  pinPir2 = 0,
-  pinPir3 = 0,
-  pinPir4 = 0;
-const int lumieres[] = { pinPir1, pinPir2, pinPir3, pinPir4 };
-// const int toutesLesPins[8] = { pinMicro, pinTrigger, pinEcho, pinTemp, pinPir1, pinPir2, pinPir3, pinPir4 };
+  pinPir2 = 27,
+  pinPir3 = 26,
+  pinPir4 = 25;
+const int pinsPir[] = { pinPir1, pinPir2, pinPir3, pinPir4 };
 
 // gestion des états
 bool porteOuverte = false;
@@ -36,7 +38,8 @@ const char* password = "Firefoxe";
 // seuil minimum avant faire bruit
 const int
   SEUIL_BRUIT = 500,
-  DELAI_UPDATE_DATA = 500;
+  COOLDOWN_DATA_STREAM = 500,
+  DUREE_LUMIERES_ALLUMES = 3000;
 
 const bool
   LOG_DATA = false,
@@ -45,11 +48,15 @@ const bool
 
 long duree;
 float distance;
+AsyncWebSocketClient* clientWs = nullptr;
+int dureesLumieres[] = { 0, 0, 0, 0 };
 
 // création du serveur web sur le port 80
 AsyncWebServer server(80);
 // endpoint pour les interactions websocket
 AsyncWebSocket ws("/ws");
+
+
 
 void SetPorte() {
   porteOuverte = !porteOuverte;
@@ -58,7 +65,7 @@ String GetPorte() {
   return String(porteOuverte);
 }
 
-void CalculDistance() {
+void LectureDistance() {
   // Déclenchement de la mesure
   digitalWrite(pinTrigger, LOW);
   delayMicroseconds(2);
@@ -112,25 +119,71 @@ void LectureMicro() {
   }
 }
 
+void LecturePirs() {
+  for (int i = 0; i < 5; i++) {
+    bool etatPir = digitalRead(pinsPir[i]);
+
+    if (dureesLumieres[i] == 0 && etatPir) {
+      etatsLumieres[i] = true;
+      dureesLumieres[i] = DUREE_LUMIERES_ALLUMES;
+    } else if (dureesLumieres[i] > 0) {
+      dureesLumieres[i] - millis();
+    } else {
+      etatsLumieres[i] = false;
+      dureesLumieres[i] = 0;
+    }
+  }
+}
+
+
+void AutoDataShare() {
+  if (clientWs != nullptr) {
+    clientWs->text(String("door:" + (int)porteOuverte));
+    // clientWs->text(String("lums:" + etatsLumieres));
+    clientWs->text(String("lums:"
+                          + (int)etatsLumieres[0] + ','
+                          + (int)etatsLumieres[1] + ','
+                          + (int)etatsLumieres[2] + ','
+                          + (int)etatsLumieres[3]));
+    // for (int i = 0; i < 5; i++) {
+    //   clientWs->text(String("lum" + i + ":" + digitalRead(pinsPir[i])));
+    // }
+
+    // String cumulativeData = "";
+    // cumulativeData = String(cumulativeData + "door:" + (int)porteOuverte + "BREAK");
+    // for (int i = 0; i < 5; i++) {
+    //   cumulativeData = String(cumulativeData + "lum" + i + ":" + digitalRead(pinsPir[i])) + "BREAK");
+    //   clientWs->text(String("lum" + i + ":" + digitalRead(pinsPir[i])));
+    // }
+  }
+}
+
 void OnWsEvent(AsyncWebSocket* server, AsyncWebSocketClient* client, AwsEventType type, void* arg, uint8_t* data, size_t len) {
   if (type == WS_EVT_CONNECT) {
     Serial.println("Client WebSocket connecté");
+    clientWs = client;
     client->text("Hello, World!");
 
   } else if (type == WS_EVT_DISCONNECT) {
     Serial.println("Client WebSocket déconnecté");
+    clientWs = nullptr;
     Serial.println("-----------------------");
 
   } else if (type == WS_EVT_DATA) {
     Serial.print("Données reçues: ");
+    String donnees = String("");
 
     for (int i = 0; i < len; i++) {
-      Serial.print((char)data[i]);
+      // Serial.print((char)data[i]);
+      donnees = String(donnees + (char)data[i]);
     }
 
-    Serial.println();
+    // Serial.println();
+    Serial.println(donnees);
   }
 }
+
+
 
 void setup() {
   // put your setup code here, to run once:
@@ -138,6 +191,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(pinTrigger, OUTPUT);
   pinMode(pinEcho, INPUT);
+  pinMode(pinPir1, INPUT);
 
   analogReadResolution(12);
 
@@ -179,12 +233,23 @@ void setup() {
     // Démarrage effectif du serveur web
     server.begin();
   }
+
+  // pause pour calibrer les PIRs
+  delay(10000);
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
 
-  CalculDistance();
+  LectureDistance();
   LectureMicro();
-  delay(1000);
+  LecturePirs();
+  // delay(1000);
+  static unsigned long dernierScan = 0;
+  if (millis() - dernierScan >= COOLDOWN_DATA_STREAM) {
+    dernierScan = millis();
+    AutoDataShare();
+    // LectureDistance();
+    // LectureMicro();
+  }
 }
