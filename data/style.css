@@ -1,7 +1,7 @@
 @import url(normalize.css);
 
 body {
-  background:firebrick;
+  background: firebrick;
   height: 100vh;
 }
 
@@ -18,6 +18,10 @@ main {
   display: grid;
   grid-template-columns: repeat(16, 6.25%);
   grid-template-rows: repeat(16, 6.25%);
+
+  & section {
+    cursor: pointer;
+  }
 }
 
 .chambre {
@@ -27,8 +31,9 @@ main {
   grid-column-end: 7;
   grid-row-start: 1;
   grid-row-end: 9;
-  div{
-    background:rgba(255, 255, 0, 0.406) ;
+
+  &.active div {
+    background: rgba(255, 255, 0, 0.406);
     height: 100%;
     /* display: none; */
   }
@@ -41,7 +46,8 @@ main {
   grid-column-end: 13;
   grid-row-start: 1;
   grid-row-end: 9;
-  div {
+
+  &.active div {
     background: url(images/tv.jpg) no-repeat;
     background-size: 20%;
     bottom: 0;
@@ -59,8 +65,9 @@ main {
   grid-column-end: 17;
   grid-row-start: 1;
   grid-row-end: 16;
-  div{
-    display: none;
+
+  &.active div {
+    /* display: none; */
     background: url(images/porte.png);
     background-size: contain;
     height: 100%;
@@ -69,13 +76,14 @@ main {
 }
 
 .toilette {
-  background:url(images/toilette.jpg) center;
+  background: url(images/toilette.jpg) center;
   background-size: cover;
   grid-column-start: 1;
   grid-column-end: 7;
   grid-row-start: 9;
   grid-row-end: 16;
-  div{
+
+  &.active div {
     background: url(images/catflasbang.jpg) no-repeat center;
     background-size: contain;
     height: 100%;
@@ -83,12 +91,13 @@ main {
 }
 
 .jardin {
-  background:url(images/jardin.jpg) center;
+  background: url(images/jardin.jpg) center;
   grid-column-start: 7;
   grid-column-end: 13;
   grid-row-start: 9;
   grid-row-end: 16;
-  div{
+
+  &.active div {
     background: url(images/koromaru.png) no-repeat right;
     background-size: 150px;
     height: 100%;
