@@ -11,8 +11,6 @@
 
 // Pins
 const int
-  // pin microphone MAX9814 (chambre)
-  pinMicro = 4,
   // capteur ultrason HC-SR04 (porte)
   pinTrigger = 14,  // pin trigger
   pinEcho = 12,     // pin echo
@@ -35,35 +33,31 @@ const char* password = "Firefoxe";
 // const char* ssid = "iPhone S";
 // const char* password = "patate2090";
 
-// seuil minimum avant faire bruit
+// seuils et comparaisons
 const int
-  SEUIL_BRUIT = 500,
   COOLDOWN_DATA_STREAM = 500,
   DUREE_LUMIERES_ALLUMES = 3000;
+const float
+  DISTANCE_OUVERTURE_PORTE = 30;
 
+// configuration
 const bool
-  LOG_DATA = false,
   // LOG_DATA = true,
+  LOG_DATA = false,
   SKIP_SERVER_SETUP = false;
 
+// variables de travail
 long duree;
 float distance;
 AsyncWebSocketClient* clientWs = nullptr;
-int dureesLumieres[] = { 0, 0, 0, 0 };
+unsigned long dureesLumieres[] = { 0, 0, 0, 0 };
+static unsigned long dernierScan = 0;
 
-// création du serveur web sur le port 80
-AsyncWebServer server(80);
-// endpoint pour les interactions websocket
-AsyncWebSocket ws("/ws");
+// serveur web
+AsyncWebServer server(80);  // création du serveur web sur le port 80
+AsyncWebSocket ws("/ws");   // endpoint pour les interactions websocket
 
 
-
-void SetPorte() {
-  porteOuverte = !porteOuverte;
-}
-String GetPorte() {
-  return String(porteOuverte);
-}
 
 void LectureDistance() {
   // Déclenchement de la mesure
@@ -76,85 +70,81 @@ void LectureDistance() {
   duree = pulseIn(pinEcho, HIGH, 30000);
   distance = (duree * 0.0343) / 2.0;
 
-  if (LOG_DATA) {
-    if (duree == 0) {
-      Serial.println("Hors de portee");
-      delay(500);
+  if (duree != 0) {
+    if (distance <= DISTANCE_OUVERTURE_PORTE) {
+      porteOuverte = true;
     } else {
-      Serial.printf("Distance: %f cm \n", distance);
+      porteOuverte = false;
     }
   }
-}
 
-void LectureMicro() {
-  int
-    signalMax = 0,
-    signalMin = 4095;
-  unsigned long startMillis = millis();
-
-  // durée d'analyse de 50 ms
-  while (millis() - startMillis < 50) {
-    int sensorValue = analogRead(pinMicro);
-    if (sensorValue > signalMax) signalMax = sensorValue;
-    if (sensorValue < signalMin) signalMin = sensorValue;
-  }
-
-  // calcul amplitude
-  int
-    volumeAmplitude = signalMax - signalMin,
-    volumeFiltre = 0;
-
-  // application du seuil
-  if (volumeAmplitude > SEUIL_BRUIT) {
-    // si plus grand que le seuil, soustrait pour démarrer correcteemnt a 0
-    volumeFiltre = volumeAmplitude - SEUIL_BRUIT;
-  } else {
-    // si plus petit que seuil, silence
-    volumeFiltre = 0;
-  }
-
-  if (LOG_DATA) {
-    // affichage dans la console pour comparer
-    Serial.printf("Amplitude du volume: %i\nVolume filtré: %i\n\n", volumeAmplitude, volumeFiltre);
-  }
+  // if (LOG_DATA) {
+  //   if (duree == 0) {
+  //     Serial.println("Hors de portee");
+  //     delay(500);
+  //   } else {
+  //     Serial.printf("Distance: %f cm \n", distance);
+  //   }
+  // }
 }
 
 void LecturePirs() {
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 4; i++) {
     bool etatPir = digitalRead(pinsPir[i]);
 
-    if (dureesLumieres[i] == 0 && etatPir) {
+    // if (dureesLumieres[i] == 0 && etatPir == HIGH) {
+    //   etatsLumieres[i] = true;
+    //   dureesLumieres[i] = DUREE_LUMIERES_ALLUMES;
+    // } else if (dureesLumieres[i] > 0) {
+    //   dureesLumieres[i] -= millis();
+    // } else {
+    //   etatsLumieres[i] = false;
+    //   dureesLumieres[i] = 0;
+    // }
+    if (dureesLumieres[i] == 0 && etatPir == HIGH) {
       etatsLumieres[i] = true;
-      dureesLumieres[i] = DUREE_LUMIERES_ALLUMES;
-    } else if (dureesLumieres[i] > 0) {
-      dureesLumieres[i] - millis();
-    } else {
+      dureesLumieres[i] = millis();
+    } else if (millis() - dureesLumieres[i] >= DUREE_LUMIERES_ALLUMES) {
       etatsLumieres[i] = false;
       dureesLumieres[i] = 0;
     }
   }
 }
 
+void LogData() {
+  // Serial.println(millis());
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  Serial.print("Etat porte: ");
+  Serial.println(porteOuverte);
+
+  for (int i = 0; i < 4; i++) {
+    Serial.print("Duree lumiere ");
+    Serial.print(i);
+    Serial.print(": ");
+    Serial.println(dureesLumieres[i]);
+
+    Serial.print("Etat lumiere ");
+    Serial.print(i);
+    Serial.print(": ");
+    Serial.println(etatsLumieres[i]);
+  }
+}
 
 void AutoDataShare() {
   if (clientWs != nullptr) {
-    clientWs->text(String("door:" + (int)porteOuverte));
-    // clientWs->text(String("lums:" + etatsLumieres));
-    clientWs->text(String("lums:"
-                          + (int)etatsLumieres[0] + ','
-                          + (int)etatsLumieres[1] + ','
-                          + (int)etatsLumieres[2] + ','
-                          + (int)etatsLumieres[3]));
-    // for (int i = 0; i < 5; i++) {
-    //   clientWs->text(String("lum" + i + ":" + digitalRead(pinsPir[i])));
-    // }
-
-    // String cumulativeData = "";
-    // cumulativeData = String(cumulativeData + "door:" + (int)porteOuverte + "BREAK");
-    // for (int i = 0; i < 5; i++) {
-    //   cumulativeData = String(cumulativeData + "lum" + i + ":" + digitalRead(pinsPir[i])) + "BREAK");
-    //   clientWs->text(String("lum" + i + ":" + digitalRead(pinsPir[i])));
-    // }
+    String donneesAEnvoyer = "";
+    const char* terminaison = ";";
+    // Serial.println(donneesAEnvoyer);
+    donneesAEnvoyer += String("door:") + porteOuverte + terminaison;
+    for (int i = 0; i < 4; i++) {
+      donneesAEnvoyer += String("light") + i + ':' + etatsLumieres[i] + terminaison;
+    }
+    if (LOG_DATA) Serial.println(donneesAEnvoyer);
+    clientWs->text(donneesAEnvoyer);
   }
 }
 
@@ -174,12 +164,18 @@ void OnWsEvent(AsyncWebSocket* server, AsyncWebSocketClient* client, AwsEventTyp
     String donnees = String("");
 
     for (int i = 0; i < len; i++) {
-      // Serial.print((char)data[i]);
-      donnees = String(donnees + (char)data[i]);
+      donnees += (char)data[i];
     }
 
-    // Serial.println();
     Serial.println(donnees);
+
+    if (donnees == String("door")) {
+      porteOuverte != porteOuverte;
+    } else if (donnees.startsWith("light")) {
+      unsigned int pos = donnees[donnees.length() - 1];
+      etatsLumieres[pos] != etatsLumieres[pos];
+      dureesLumieres[pos] = millis();
+    }
   }
 }
 
@@ -192,6 +188,9 @@ void setup() {
   pinMode(pinTrigger, OUTPUT);
   pinMode(pinEcho, INPUT);
   pinMode(pinPir1, INPUT);
+  pinMode(pinPir2, INPUT);
+  pinMode(pinPir3, INPUT);
+  pinMode(pinPir4, INPUT);
 
   analogReadResolution(12);
 
@@ -220,10 +219,10 @@ void setup() {
 
     // 4. CONFIGURATION DES ROUTAGES (URLs)
     server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
-    server.on("/door", HTTP_GET, [](AsyncWebServerRequest* request) {
-      // request->send(200, "text/plain", String(porteOuverte));
-      request->send(200, "text/plain", GetPorte());
-    });
+    // server.on("/door", HTTP_GET, [](AsyncWebServerRequest* request) {
+    //   // request->send(200, "text/plain", String(porteOuverte));
+    //   request->send(200, "text/plain", GetPorte());
+    // });
 
     // Gestion des pages introuvables (Erreur 404)
     server.onNotFound([](AsyncWebServerRequest* request) {
@@ -235,6 +234,7 @@ void setup() {
   }
 
   // pause pour calibrer les PIRs
+  Serial.println("Calibrage des PIRs pendant 10s");
   delay(10000);
 }
 
@@ -242,14 +242,11 @@ void loop() {
   // put your main code here, to run repeatedly:
 
   LectureDistance();
-  LectureMicro();
   LecturePirs();
   // delay(1000);
-  static unsigned long dernierScan = 0;
   if (millis() - dernierScan >= COOLDOWN_DATA_STREAM) {
     dernierScan = millis();
     AutoDataShare();
-    // LectureDistance();
-    // LectureMicro();
+    if (LOG_DATA) LogData();
   }
 }
