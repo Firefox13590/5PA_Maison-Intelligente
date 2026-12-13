@@ -1,16 +1,36 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr-CA">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maison Intelligente</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Intelligente</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js"></script>
 </head>
 
 <body>
-
+  <header>
+    <section class="header"></section>
+    <h1>Maison intelligente</h1>
+  </header>
+  <main>
+    <section onclick="SendData(this)" class="chambre" data-ws="light0">
+      <div></div>
+    </section>
+    <section onclick="SendData(this)" class="salon" data-ws="light1">
+      <div></div>
+    </section>
+    <section onclick="SendData(this)" class="entree" data-ws="door">
+      <div></div>
+    </section>
+    <section onclick="SendData(this)" class="toilette" data-ws="light2">
+      <div></div>
+    </section>
+    <section onclick="SendData(this)" class="jardin" data-ws="light3">
+      <div></div>
+    </section>
+  </main>
 </body>
 
 </html>
