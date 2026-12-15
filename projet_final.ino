@@ -26,12 +26,8 @@ bool porteOuverte = false;
 bool etatsLumieres[] = { false, false, false, false };
 
 // Paramètres de connexion Wi-Fi
-// const char* ssid = "Monpointacces";
-// const char* password = "arduino1234";
 const char* ssid = "FirefoxTechSupport";
 const char* password = "Firefoxe";
-// const char* ssid = "iPhone S";
-// const char* password = "patate2090";
 
 // seuils et comparaisons
 const int
@@ -42,7 +38,6 @@ const float
 
 // configuration
 const bool
-  // LOG_DATA = true,
   LOG_DATA = false,
   SKIP_SERVER_SETUP = false;
 
@@ -77,30 +72,12 @@ void LectureDistance() {
       porteOuverte = false;
     }
   }
-
-  // if (LOG_DATA) {
-  //   if (duree == 0) {
-  //     Serial.println("Hors de portee");
-  //     delay(500);
-  //   } else {
-  //     Serial.printf("Distance: %f cm \n", distance);
-  //   }
-  // }
 }
 
 void LecturePirs() {
   for (int i = 0; i < 4; i++) {
     bool etatPir = digitalRead(pinsPir[i]);
 
-    // if (dureesLumieres[i] == 0 && etatPir == HIGH) {
-    //   etatsLumieres[i] = true;
-    //   dureesLumieres[i] = DUREE_LUMIERES_ALLUMES;
-    // } else if (dureesLumieres[i] > 0) {
-    //   dureesLumieres[i] -= millis();
-    // } else {
-    //   etatsLumieres[i] = false;
-    //   dureesLumieres[i] = 0;
-    // }
     if (dureesLumieres[i] == 0 && etatPir == HIGH) {
       etatsLumieres[i] = true;
       dureesLumieres[i] = millis();
@@ -192,8 +169,6 @@ void setup() {
   pinMode(pinPir3, INPUT);
   pinMode(pinPir4, INPUT);
 
-  analogReadResolution(12);
-
   if (!SKIP_SERVER_SETUP) {
     // 1. Initialisation du système de fichiers LittleFS
     if (!LittleFS.begin(true)) {
@@ -213,16 +188,12 @@ void setup() {
     Serial.print("Ouvrez ce lien sur votre téléphone : http://");
     Serial.println(WiFi.localIP());
 
-    // 4. CONFIGURATION DES ROUTAGES (URLs)
+    // 3. CONFIGURATION DE LA GESTION DES MESSAGES WEBSOCKET (URLs)
     ws.onEvent(OnWsEvent);
     server.addHandler(&ws);
 
     // 4. CONFIGURATION DES ROUTAGES (URLs)
     server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
-    // server.on("/door", HTTP_GET, [](AsyncWebServerRequest* request) {
-    //   // request->send(200, "text/plain", String(porteOuverte));
-    //   request->send(200, "text/plain", GetPorte());
-    // });
 
     // Gestion des pages introuvables (Erreur 404)
     server.onNotFound([](AsyncWebServerRequest* request) {
