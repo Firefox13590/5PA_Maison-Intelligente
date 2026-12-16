@@ -39,6 +39,7 @@ const float
 // configuration
 const bool
   LOG_DATA = false,
+  // LOG_DATA = true,
   SKIP_SERVER_SETUP = false;
 
 // variables de travail
